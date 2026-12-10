@@ -1,0 +1,71 @@
+{
+  "types": {
+    "pythonLocal": {
+      "type": "object",
+      "properties": {
+        "dynamic_port_start": {
+          "displayName": "Dynamic Port Range Start",
+          "description": "Start of the Windows ephemeral/dynamic TCP port range (default: 49152).",
+          "type": "integer",
+          "nullable": false,
+          "default": 49152,
+          "constraints": [
+            {
+              "type": "RANGE",
+              "minimum": 1,
+              "maximum": 65535
+            }
+          ]
+        },
+        "dynamic_port_end": {
+          "displayName": "Dynamic Port Range End",
+          "description": "End of the Windows ephemeral/dynamic TCP port range (default: 65535).",
+          "type": "integer",
+          "nullable": false,
+          "default": 65535,
+          "constraints": [
+            {
+              "type": "RANGE",
+              "minimum": 1,
+              "maximum": 65535
+            }
+          ]
+        },
+        "device_name": {
+          "displayName": "Custom Device Name (optional)",
+          "description": "Override the custom device name. Leave blank to use the Windows hostname.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 0,
+              "maxLength": 250
+            }
+          ]
+        }
+      }
+    }
+  },
+  "dynatrace": "1",
+  "description": "Windows TCP Dynamic Port Monitoring configuration",
+  "schemaId": "python-extension.activation",
+  "displayName": "Windows TCP Monitor configuration",
+  "ownerProductManagement": "dynatrace",
+  "ownerDevelopment": "dynatrace",
+  "maturity": "GENERAL_AVAILABILITY",
+  "allowedScopes": [
+    "tenant",
+    "host",
+    "host_group"
+  ],
+  "multiObject": false,
+  "properties": {
+    "pythonLocal": {
+      "displayName": "Windows TCP Monitor (OneAgent Local)",
+      "type": {
+        "$ref": "#/types/pythonLocal"
+      }
+    }
+  }
+}

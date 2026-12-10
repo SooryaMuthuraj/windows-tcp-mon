@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "description": "Windows TCP Monitor local activation",
+  "version": "0.0.3",
+  "activationContext": "LOCAL",
+  "pythonLocal": {
+    "dynamic_port_start": 49152,
+    "dynamic_port_end": 65535,
+    "device_name": ""
+  }
+}

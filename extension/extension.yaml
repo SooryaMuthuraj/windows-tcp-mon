@@ -1,0 +1,139 @@
+name: custom:windows-tcp-mon
+version: 0.0.3
+minDynatraceVersion: "1.285"
+author:
+  name: "Dynatrace"
+
+python:
+  runtime:
+    module: windows_tcp_mon
+    version:
+      min: "3.10"
+
+  activation:
+    local:
+      path: activationSchema.json
+
+metrics:
+  - key: custom.windows1.tcp.connections.total
+    metadata:
+      displayName: "Windows TCP Total Connections"
+      description: "Total number of TCP connections on the Windows host."
+      unit: Count
+      tags:
+        - Windows
+        - TCP
+        - Network
+  - key: custom.windows1.tcp.dynamic_port.connections
+    metadata:
+      displayName: "Windows TCP Dynamic Port Connections"
+      description: "Number of TCP connections using local dynamic/ephemeral ports (49152-65535) by state, process, PID, and port."
+      unit: Count
+      tags:
+        - Windows
+        - TCP
+        - DynamicPort
+  - key: custom.windows1.tcp.connections.state
+    metadata:
+      displayName: "Windows TCP Connections by State"
+      description: "Number of TCP connections grouped by connection state, process, and PID."
+      unit: Count
+      tags:
+        - Windows
+        - TCP
+        - State
+  - key: custom.windows1.tcp.connections.by_process
+    metadata:
+      displayName: "Windows TCP Connections by Process"
+      description: "Number of TCP connections grouped by owning process and PID."
+      unit: Count
+      tags:
+        - Windows
+        - TCP
+        - Process
+
+topology:
+  types:
+    - name: custom:windows_tcp_device
+      displayName: "Windows TCP Monitor Device"
+      enabled: true
+      rules:
+        - idPattern: "windows_tcp_device_{device}"
+          instanceNamePattern: "Windows TCP Monitor ({device})"
+          sources:
+            - sourceType: Metrics
+              condition: "$prefix(custom.windows1.tcp.)"
+          requiredDimensions:
+            - key: device
+          attributes:
+            - key: device_name
+              displayName: "Device Name"
+              pattern: "{device}"
+  relationships:
+    - sources:
+        - sourceType: Metrics
+          condition: "$prefix(custom.windows1.tcp.)"
+      fromType: custom:windows_tcp_device
+      toType: host
+      typeOfRelation: RUNS_ON
+
+screens:
+  - entityType: custom:windows_tcp_device
+    detailsSettings:
+      staticContent:
+        showProblems: true
+        showProperties: true
+        showTags: true
+        showGlobalFilter: true
+        showAddTag: true
+      layout:
+        autoGenerate: false
+        cards:
+          - key: tcp_overview
+            type: CHART_GROUP
+          - key: tcp_by_process
+            type: CHART_GROUP
+    propertiesCard:
+      properties:
+        - type: ATTRIBUTE
+          attribute:
+            key: device_name
+            displayName: "Device Name"
+        - type: RELATION
+          relation:
+            entitySelectorTemplate: "type(HOST),toRelationships.runsOn($(entityConditions))"
+            displayName: "Host"
+    chartsCards:
+      - key: tcp_overview
+        mode: NORMAL
+        displayName: "TCP Connections Overview"
+        numberOfVisibleCharts: 2
+        charts:
+          - displayName: "Total TCP Connections"
+            visualizationType: GRAPH_CHART
+            graphChartConfig:
+              metrics:
+                - metricSelector: "custom.windows1.tcp.connections.total:splitBy(\"device\"):avg"
+          - displayName: "Dynamic Port Connections by State"
+            visualizationType: GRAPH_CHART
+            graphChartConfig:
+              metrics:
+                - metricSelector: "custom.windows1.tcp.dynamic_port.connections:splitBy(\"state\"):sum"
+      - key: tcp_by_process
+        mode: NORMAL
+        displayName: "TCP Connections by Process & State"
+        numberOfVisibleCharts: 2
+        charts:
+          - displayName: "Connections by Process"
+            visualizationType: GRAPH_CHART
+            graphChartConfig:
+              metrics:
+                - metricSelector: "custom.windows1.tcp.connections.by_process:splitBy(\"process\"):sum:sort(value(sum,descending)):limit(15)"
+          - displayName: "Connections by State"
+            visualizationType: GRAPH_CHART
+            graphChartConfig:
+              metrics:
+                - metricSelector: "custom.windows1.tcp.connections.state:splitBy(\"state\"):sum"
+
+dashboards:
+  - path: dashboards/windows_tcp_monitoring.json
